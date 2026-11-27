@@ -5,10 +5,10 @@ Uso:
     python3 strumenti/converti_liste.py "<cartella con i .docx>" [liste/parole.json] [morph-it_048.txt]
 
 Legge (nella cartella indicata):
-    Bisillabe Selezione - frequenza e digrammi.docx
-    Trisillabe Selezione 10000 - frequenza e digrammi.docx
-    Quadrisillabe Selezione 10000 - frequenza e digrammi.docx
-    Pentasillabe Selezione 10000 - frequenza e digrammi.docx
+    2i. Bisillabe_Sel freq e digr.docx
+    3. Trisillabe_Sel 10k_Freq e digr.docx
+    4. Quadrisillabe_Sel 10k_Freq e digr.docx
+    5. Pentasillabe_Sel 10k_Freq e digr.docx
 
 Le liste sono raggruppate per numero di sillabe: "Bisillabe" > "Facili", "Con gruppi"...
 Ogni categoria diventa una lista { "alta": [...], "bassa": [...], "doppie": [...], "classi": {...} }:
@@ -38,10 +38,10 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 
 DOCUMENTI = {
-    'Bisillabe': 'Bisillabe Selezione - frequenza e digrammi.docx',
-    'Trisillabe': 'Trisillabe Selezione 10000 - frequenza e digrammi.docx',
-    'Quadrisillabe': 'Quadrisillabe Selezione 10000 - frequenza e digrammi.docx',
-    'Pentasillabe': 'Pentasillabe Selezione 10000 - frequenza e digrammi.docx',
+    'Bisillabe': '2i. Bisillabe_Sel freq e digr.docx',
+    'Trisillabe': '3. Trisillabe_Sel 10k_Freq e digr.docx',
+    'Quadrisillabe': '4. Quadrisillabe_Sel 10k_Freq e digr.docx',
+    'Pentasillabe': '5. Pentasillabe_Sel 10k_Freq e digr.docx',
 }
 
 # nome nel documento -> nome nel gioco (nell'ordine in cui compaiono nel menu)
@@ -72,8 +72,10 @@ def leggi_documento(percorso):
     corrente = None
     for stile, testo in paragrafi(percorso):
         m = re.match(r'^(.*?) \((\d+)\)\s*$', testo)
-        if m and (stile.startswith('Heading') or m.group(1) in ('Senza doppie', 'Con doppie')):
-            livello = {'Heading1': 0, 'Heading2': 1, 'Heading3': 2}.get(stile, 3)
+        # Word in inglese chiama gli stili Heading1..3, Word in italiano Titolo1..3
+        livello = {'Heading1': 0, 'Heading2': 1, 'Heading3': 2,
+                   'Titolo1': 0, 'Titolo2': 1, 'Titolo3': 2}.get(stile, 3)
+        if m and (livello < 3 or m.group(1) in ('Senza doppie', 'Con doppie')):
             percorso_titoli = percorso_titoli[:livello] + [m.group(1)]
             corrente = None
             if percorso_titoli[0] in CATEGORIE and livello == 3:
